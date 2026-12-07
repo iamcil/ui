@@ -64,7 +64,7 @@ export function AppShell({
         onOpenCommandMenu={onOpenCommandMenu}
       />
 
-      <main className="flex-1 min-h-0 overflow-y-auto bg-canvas">
+      <main className="relative flex-1 min-h-0 overflow-y-auto bg-canvas">
         {children}
       </main>
     </div>

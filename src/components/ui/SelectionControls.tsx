@@ -26,7 +26,7 @@ export function Checkbox({
     <label
       htmlFor={id}
       className={[
-        'inline-flex items-start gap-2.5 select-none',
+        'relative inline-flex items-start gap-2.5 select-none',
         disabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer',
       ].join(' ')}
     >
@@ -104,7 +104,7 @@ export function RadioGroup<T extends string = string>({
         return (
           <label
             key={opt.value}
-            className="inline-flex items-start gap-2.5 cursor-pointer select-none"
+            className="relative inline-flex items-start gap-2.5 cursor-pointer select-none"
           >
             <input
               type="radio"
