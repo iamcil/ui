@@ -104,3 +104,7 @@ export const TOC_GROUPS: TocGroup[] = [
 export const SHOWCASE_ANCHORS: TocEntry[] = TOC_GROUPS.flatMap(
   (group) => group.items,
 );
+
+export const TOC_TITLE_BY_ID: Record<string, string> = Object.fromEntries(
+  SHOWCASE_ANCHORS.map((item) => [item.id, item.label]),
+);

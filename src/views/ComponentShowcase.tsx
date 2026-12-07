@@ -110,31 +110,28 @@ import {
   type ToastItem,
   type TreeNode,
 } from '../components/ui';
-import { SHOWCASE_ANCHORS, TOC_GROUPS } from '../lib/constants';
+import { SHOWCASE_ANCHORS, TOC_GROUPS, TOC_TITLE_BY_ID } from '../lib/constants';
 
 type ToastTrigger = (toast: Omit<ToastItem, 'id'>) => void;
 
 function SpecimenSection({
   id,
   title,
-  description,
   children,
   unboxed = false,
 }: {
   id: string;
-  title: string;
-  description: string;
+  title?: string;
   children: ReactNode;
   unboxed?: boolean;
 }) {
+  const resolvedTitle = title ?? TOC_TITLE_BY_ID[id] ?? id;
+
   return (
-    <section id={id} data-specimen-id={id} className="scroll-mt-10 space-y-5">
-      <div className="space-y-1">
-        <h2 className="font-display text-xl font-semibold tracking-tight text-ink-strong">
-          {title}
-        </h2>
-        <p className="text-sm text-ink-subtle">{description}</p>
-      </div>
+    <section id={id} data-specimen-id={id} className="scroll-mt-10 space-y-4">
+      <h2 className="font-display text-xl font-semibold tracking-tight text-ink-strong">
+        {resolvedTitle}
+      </h2>
 
       {unboxed ? (
         children
@@ -355,22 +352,14 @@ export function ComponentShowcase({
       className="max-w-7xl mx-auto px-6 sm:px-10 py-12 sm:py-16 flex items-start gap-12"
     >
       {/* Main Component Flow */}
-      <div className="flex-1 min-w-0 max-w-4xl space-y-20">
-        {/* Intro */}
-        <header className="pb-10 border-b border-line space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2.5">
-              <StatusBadge variant="bordered">Boilerplate</StatusBadge>
-              <span className="font-mono text-2xs tabular-nums text-ink-subtle">
-                {SHOWCASE_ANCHORS.length} component sections
-              </span>
-            </div>
-
-            {/* Mobile Categorized TOC Toggle */}
+      <div className="flex-1 min-w-0 max-w-4xl">
+        {/* Mobile Categorized TOC Toggle */}
+        <div className="lg:hidden mb-8 space-y-3">
+          <div className="flex justify-end">
             <button
               type="button"
               onClick={() => setMobileTocOpen((v) => !v)}
-              className="lg:hidden h-8 px-3 rounded-md border border-line bg-surface text-xs text-ink-strong inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-8 px-3 rounded-md border border-line bg-surface text-xs text-ink-strong inline-flex items-center gap-1.5 cursor-pointer"
             >
               <List size={13} strokeWidth={1.75} />
               <span>Contents</span>
@@ -389,7 +378,7 @@ export function ComponentShowcase({
           {mobileTocOpen ? (
             <nav
               aria-label="Mobile table of contents"
-              className="lg:hidden rounded-xl border border-line bg-surface p-4 space-y-4 max-h-96 overflow-y-auto custom-scrollbar"
+              className="rounded-xl border border-line bg-surface p-4 space-y-4 max-h-96 overflow-y-auto custom-scrollbar"
             >
               {TOC_GROUPS.map((group) => (
                 <div key={group.category} className="space-y-1">
@@ -420,23 +409,12 @@ export function ComponentShowcase({
               ))}
             </nav>
           ) : null}
+        </div>
 
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink-strong">
-            UI
-          </h1>
-          <p className="text-base text-ink-muted max-w-2xl leading-relaxed">
-            Monochrome React &amp; Tailwind component boilerplate with Light and
-            Dark tokens, keyboard shortcuts, rich editors, specialized inputs,
-            and interactive media primitives.
-          </p>
-        </header>
+        <div className="space-y-20">
 
         {/* 1. Buttons & Loading */}
-        <SpecimenSection
-          id="comp-buttons"
-          title="Buttons & Loading States"
-          description="Primary, secondary, outline, danger, compact, disabled, and async loading buttons."
-        >
+        <SpecimenSection id="comp-buttons">
           <div className="space-y-6">
             <div className="flex flex-wrap items-center gap-4">
               <Button
@@ -490,11 +468,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 2. Icon, Split & FAB */}
-        <SpecimenSection
-          id="comp-icon-split-fab"
-          title="Icon Buttons, Split Buttons & Floating Action Button"
-          description="Square icon controls (24px–36px), split dropdown actions, and FAB triggers."
-        >
+        <SpecimenSection id="comp-icon-split-fab">
           <div className="space-y-8">
             <div className="flex flex-wrap items-center gap-4">
               <IconButton variant="outline" size="xs" label="24px outline">
@@ -571,11 +545,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 3. Toggle Group */}
-        <SpecimenSection
-          id="comp-toggle-group"
-          title="Toggle Button Group"
-          description="Connected multi-state toolbar controls for alignment or formatting."
-        >
+        <SpecimenSection id="comp-toggle-group">
           <ToggleGroup
             label="Alignment"
             value={toggleGroupVal}
@@ -601,11 +571,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 4. Text, Password & Textarea */}
-        <SpecimenSection
-          id="comp-text-inputs"
-          title="Text Input, Password & Textarea"
-          description="Single-line text fields, password show/hide toggles, and multi-line text areas."
-        >
+        <SpecimenSection id="comp-text-inputs">
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <TextInput
@@ -634,11 +600,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 5. Copy Field */}
-        <SpecimenSection
-          id="comp-copy-field"
-          title="Copy Field"
-          description="Read-only token or URL input with one-click clipboard copy confirmation."
-        >
+        <SpecimenSection id="comp-copy-field">
           <div className="max-w-lg">
             <CopyField
               label="Deployment Endpoint"
@@ -648,11 +610,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 6. Search Input */}
-        <SpecimenSection
-          id="comp-search"
-          title="Search Bar"
-          description="Slash-focusable search input with clear button."
-        >
+        <SpecimenSection id="comp-search">
           <SearchInput
             value={searchVal}
             onChange={setSearchVal}
@@ -661,11 +619,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 7. Number Stepper & Rating */}
-        <SpecimenSection
-          id="comp-number-rating"
-          title="Number Stepper & Rating"
-          description="Bounded numeric stepper input and interactive 5-star review score."
-        >
+        <SpecimenSection id="comp-number-rating">
           <div className="flex flex-wrap items-start gap-12">
             <NumberInput
               label="Quantity"
@@ -683,11 +637,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 8. Verification Pin Input */}
-        <SpecimenSection
-          id="comp-pin"
-          title="Verification Pin Input (OTP)"
-          description="Auto-advancing monospace verification code fields supporting paste and arrow keys."
-        >
+        <SpecimenSection id="comp-pin">
           <PinInput
             label="6-Digit Security Code"
             length={6}
@@ -697,11 +647,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 9. Selection Controls */}
-        <SpecimenSection
-          id="comp-selection"
-          title="Checkboxes, Radio Buttons & Toggle Switches"
-          description="Multi-choice checkboxes (including indeterminate state), radio groups, and switches."
-        >
+        <SpecimenSection id="comp-selection">
           <div className="space-y-8">
             <div className="space-y-3">
               <Checkbox
@@ -756,11 +702,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 10. Select & Multi-Select */}
-        <SpecimenSection
-          id="comp-select-multi"
-          title="Select Menu & Multi-Select"
-          description="Custom monochrome listbox dropdown and multi-value chip selector."
-        >
+        <SpecimenSection id="comp-select-multi">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <SelectDropdown
               label="Select Menu"
@@ -789,11 +731,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 11. Combobox */}
-        <SpecimenSection
-          id="comp-combobox"
-          title="Combobox / Autocomplete"
-          description="Filter-as-you-type autocomplete selector with Esc dismissal."
-        >
+        <SpecimenSection id="comp-combobox">
           <div className="max-w-md">
             <Combobox
               label="Component Lookup"
@@ -814,12 +752,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 12. Inline Calendar */}
-        <SpecimenSection
-          id="comp-calendar"
-          title="Inline Calendar"
-          description="Standalone month grid calendar with keyboard-accessible day selection."
-          unboxed
-        >
+        <SpecimenSection id="comp-calendar" unboxed>
           <div className="flex flex-wrap items-start gap-8">
             <Calendar value={calendarVal} onChange={setCalendarVal} />
             <div className="space-y-1.5 pt-2">
@@ -834,11 +767,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 13. Date, Time & Color Pickers */}
-        <SpecimenSection
-          id="comp-pickers"
-          title="Date Picker, Time Picker & Color Picker"
-          description="Popover date selector, 30-minute time slot dropdown, and monochrome color swatches."
-        >
+        <SpecimenSection id="comp-pickers">
           <div className="space-y-8">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <DatePicker
@@ -864,12 +793,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 14. Range Slider & File Upload */}
-        <SpecimenSection
-          id="comp-slider-upload"
-          title="Range Slider & File Uploader"
-          description="Linear value slider and drag-and-drop file attachment dropzone."
-          unboxed
-        >
+        <SpecimenSection id="comp-slider-upload" unboxed>
           <div className="space-y-6">
             <Card>
               <div className="max-w-md">
@@ -896,40 +820,22 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 15. RichTextEditor */}
-        <SpecimenSection
-          id="comp-rich-editor"
-          title="Rich Text Editor (WYSIWYG)"
-          description="Block-based editor with formatting toolbar, checklist blocks, and '/' slash commands."
-          unboxed
-        >
+        <SpecimenSection id="comp-rich-editor" unboxed>
           <RichTextEditor />
         </SpecimenSection>
 
         {/* 16. MarkdownEditor */}
-        <SpecimenSection
-          id="comp-markdown-editor"
-          title="Markdown Editor"
-          description="Split-pane, write, and live-preview markdown editor rendered safely without HTML injection."
-          unboxed
-        >
+        <SpecimenSection id="comp-markdown-editor" unboxed>
           <MarkdownEditor />
         </SpecimenSection>
 
         {/* 17. MentionsInput */}
-        <SpecimenSection
-          id="comp-mentions"
-          title="Mentions & Tag Input"
-          description="Autocomplete trigger on @ or # with live extracted token chips."
-        >
+        <SpecimenSection id="comp-mentions">
           <MentionsInput />
         </SpecimenSection>
 
         {/* 18. PhoneInput & CurrencyInput */}
-        <SpecimenSection
-          id="comp-phone-currency"
-          title="Phone & Currency Inputs"
-          description="Country-code phone formatter and locale-aware currency input with decimal enforcement."
-        >
+        <SpecimenSection id="comp-phone-currency">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <PhoneInput />
             <CurrencyInput />
@@ -937,31 +843,17 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 19. SignaturePad */}
-        <SpecimenSection
-          id="comp-signature"
-          title="Signature Pad"
-          description="HTML5 canvas drawing pad supporting mouse, pen, and touch input with PNG capture."
-        >
+        <SpecimenSection id="comp-signature">
           <SignaturePad />
         </SpecimenSection>
 
         {/* 20. SortableList */}
-        <SpecimenSection
-          id="comp-sortable"
-          title="Sortable Drag & Drop List"
-          description="Reorderable priority list supporting pointer drag-and-drop and keyboard up/down controls."
-          unboxed
-        >
+        <SpecimenSection id="comp-sortable" unboxed>
           <SortableList />
         </SpecimenSection>
 
         {/* 21. Navbar & Embedded Sidebar */}
-        <SpecimenSection
-          id="comp-navbar-sidebar"
-          title="Navbar & Embedded Sidebar Rail"
-          description="Horizontal top route bar and vertical navigation rail specimen."
-          unboxed
-        >
+        <SpecimenSection id="comp-navbar-sidebar" unboxed>
           <div className="space-y-8">
             <TopNavbar
               brand="Console"
@@ -1023,11 +915,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 22. Breadcrumbs */}
-        <SpecimenSection
-          id="comp-breadcrumbs"
-          title="Breadcrumbs"
-          description="Interactive hierarchical location trail."
-        >
+        <SpecimenSection id="comp-breadcrumbs">
           <div className="flex items-center justify-between gap-4">
             <Breadcrumbs
               items={crumbPath.map((label, idx) => ({
@@ -1053,11 +941,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 23. Tabs & Segmented Control */}
-        <SpecimenSection
-          id="comp-tabs-segmented"
-          title="Tabs & Segmented Control"
-          description="Underline tab bar and pill-free segmented view switcher."
-        >
+        <SpecimenSection id="comp-tabs-segmented">
           <div className="space-y-8">
             <Tabs
               value={tabId}
@@ -1087,11 +971,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 24. Pagination & Stepper */}
-        <SpecimenSection
-          id="comp-pagination-stepper"
-          title="Pagination & Stepper"
-          description="Dataset page controls and multi-step workflow wizard."
-        >
+        <SpecimenSection id="comp-pagination-stepper">
           <div className="space-y-8">
             <Pagination page={page} totalPages={5} onChange={setPage} />
 
@@ -1133,11 +1013,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 25. Command Menu & Keycaps */}
-        <SpecimenSection
-          id="comp-command-kbd"
-          title="Command Menu & Keyboard Keycaps"
-          description="Global Cmd+K / Ctrl+K command palette and monospace Kbd badges."
-        >
+        <SpecimenSection id="comp-command-kbd">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <Kbd>⌘</Kbd>
@@ -1158,12 +1034,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 26. Dropdown & Context Menu */}
-        <SpecimenSection
-          id="comp-dropdown-context"
-          title="Dropdown Menu & Context Menu"
-          description="Button-triggered action menus and right-click floating menus."
-          unboxed
-        >
+        <SpecimenSection id="comp-dropdown-context" unboxed>
           <div className="space-y-6">
             <DropdownMenu
               trigger={
@@ -1237,12 +1108,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 27. Data Table */}
-        <SpecimenSection
-          id="comp-table"
-          title="Data Table"
-          description="Sortable columns, batch row checkboxes, and double-click inline cell editing."
-          unboxed
-        >
+        <SpecimenSection id="comp-table" unboxed>
           <DataTable
             rows={tableRows}
             onUpdateName={(id, nextName) =>
@@ -1254,12 +1120,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 28. Tree View */}
-        <SpecimenSection
-          id="comp-tree"
-          title="Tree View"
-          description="Expandable hierarchical folder and file tree with active item tracking."
-          unboxed
-        >
+        <SpecimenSection id="comp-tree" unboxed>
           <div className="max-w-sm">
             <TreeView
               nodes={TREE_DATA}
@@ -1270,12 +1131,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 29. Stat Cards & Sparklines */}
-        <SpecimenSection
-          id="comp-stats"
-          title="Stat Cards & Sparklines"
-          description="Monospace KPI tiles with delta badges and inline SVG trendlines."
-          unboxed
-        >
+        <SpecimenSection id="comp-stats" unboxed>
           <div className="space-y-4">
             <Grid cols={3}>
               <StatCard
@@ -1309,12 +1165,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 30. Bar, Line & Progress Ring */}
-        <SpecimenSection
-          id="comp-charts"
-          title="Charts & Progress Rings"
-          description="Monochrome SVG bar charts, line graphs, and circular completion gauges."
-          unboxed
-        >
+        <SpecimenSection id="comp-charts" unboxed>
           <Grid cols={3}>
             <Card title="Bar Chart" subtitle="Hover bars for readout.">
               <BarChart data={CHART_POINTS} />
@@ -1332,12 +1183,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 31. Activity Feed & Timeline */}
-        <SpecimenSection
-          id="comp-feed-timeline"
-          title="Activity Feed & Timeline"
-          description="Chronological event feed and vertical milestone timeline."
-          unboxed
-        >
+        <SpecimenSection id="comp-feed-timeline" unboxed>
           <Grid cols={2}>
             <ListFeed
               items={[
@@ -1397,11 +1243,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 32. Badges, Chips & Avatars */}
-        <SpecimenSection
-          id="comp-badges-avatars"
-          title="Badges, Removable Chips & Avatars"
-          description="Monospace status labels, interactive filter chips, and stacked avatar groups."
-        >
+        <SpecimenSection id="comp-badges-avatars">
           <div className="space-y-8">
             <div className="flex flex-wrap items-center gap-3">
               <StatusBadge variant="bordered">Admin</StatusBadge>
@@ -1471,12 +1313,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 33. Description List & Code Block */}
-        <SpecimenSection
-          id="comp-description-code"
-          title="Description List & Code Block"
-          description="Structured key-value specifications and copyable monospace code snippets."
-          unboxed
-        >
+        <SpecimenSection id="comp-description-code" unboxed>
           <div className="space-y-6">
             <DescriptionList
               items={[
@@ -1494,11 +1331,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 34. Modals & Alert Dialogs */}
-        <SpecimenSection
-          id="comp-modals"
-          title="Modals & Confirmation Dialogs"
-          description="Standard, wide, and destructive confirmation overlay dialogs."
-        >
+        <SpecimenSection id="comp-modals">
           <div className="flex flex-wrap items-center gap-3">
             <Button variant="primary" onClick={() => setModalSize('lg')}>
               Open Modal (lg)
@@ -1513,11 +1346,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 35. Drawers & Bottom Sheets */}
-        <SpecimenSection
-          id="comp-drawers"
-          title="Drawers & Bottom Sheets"
-          description="Slide-over panels anchored to right, left, or bottom edges."
-        >
+        <SpecimenSection id="comp-drawers">
           <div className="flex flex-wrap items-center gap-3">
             <Button variant="outline" onClick={() => setDrawerSide('right')}>
               Right Drawer
@@ -1532,11 +1361,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 36. Alert Banners & Toasts */}
-        <SpecimenSection
-          id="comp-alerts-toasts"
-          title="Alert Banners & Toasts"
-          description="Inline status banners and auto-dismissing bottom-right snackbars."
-        >
+        <SpecimenSection id="comp-alerts-toasts">
           <div className="space-y-6">
             <div className="space-y-3">
               <AlertBanner
@@ -1603,11 +1428,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 37. Tooltip, Popover & Hover Card */}
-        <SpecimenSection
-          id="comp-tooltip-popover"
-          title="Tooltip, Popover & Hover Card"
-          description="Hover hint, click-triggered floating panel, and rich profile hover preview."
-        >
+        <SpecimenSection id="comp-tooltip-popover">
           <div className="flex flex-wrap items-center gap-6 py-2">
             <Tooltip content="Shortcut: Cmd + S">
               <Button variant="outline">Hover for Tooltip</Button>
@@ -1653,11 +1474,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 38. Spinners, Meter, Progress & Skeletons */}
-        <SpecimenSection
-          id="comp-loaders"
-          title="Spinners, Progress Bar, Meter & Skeletons"
-          description="Loading spinners, determinate progress tracks, resource meters, and placeholder shapes."
-        >
+        <SpecimenSection id="comp-loaders">
           <div className="space-y-8">
             <div className="flex items-center gap-5">
               <Spinner size="sm" />
@@ -1739,12 +1556,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 39. ScrollArea & AspectRatio */}
-        <SpecimenSection
-          id="comp-scroll-aspect"
-          title="Scroll Area & Aspect Ratio"
-          description="Consistent cross-OS custom thin scrollbars and locked proportional media containers."
-          unboxed
-        >
+        <SpecimenSection id="comp-scroll-aspect" unboxed>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
             <div className="space-y-2">
               <span className="block text-xs font-medium text-ink-muted">
@@ -1808,12 +1620,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 40. Collapsible & Accordion */}
-        <SpecimenSection
-          id="comp-collapsible-accordion"
-          title="Collapsible (Disclosure) & Accordion"
-          description="Standalone single-item disclosure and grouped multi-section accordion."
-          unboxed
-        >
+        <SpecimenSection id="comp-collapsible-accordion" unboxed>
           <div className="space-y-6">
             <Collapsible
               title="Single Disclosure (Collapsible)"
@@ -1854,12 +1661,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 41. MasonryGrid */}
-        <SpecimenSection
-          id="comp-masonry"
-          title="Masonry Grid"
-          description="Staggered multi-column layout preserving natural variable card heights."
-          unboxed
-        >
+        <SpecimenSection id="comp-masonry" unboxed>
           <MasonryGrid>
             {MASONRY_NOTES.map((note) => (
               <MasonryItem key={note.id}>
@@ -1875,12 +1677,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 42. Split Pane & Sticky Header Frame */}
-        <SpecimenSection
-          id="comp-split-sticky"
-          title="Resizable Split Pane & Sticky Header Frame"
-          description="Draggable dual-pane divider and nested sticky header layout shell."
-          unboxed
-        >
+        <SpecimenSection id="comp-split-sticky" unboxed>
           <div className="space-y-8">
             <SplitPane
               left={
@@ -1910,12 +1707,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 43. Carousel, Empty State & Card */}
-        <SpecimenSection
-          id="comp-carousel-empty"
-          title="Carousel, Empty State & Card"
-          description="Horizontal overflow slider, empty placeholder frame, and structured single-elevation card."
-          unboxed
-        >
+        <SpecimenSection id="comp-carousel-empty" unboxed>
           <div className="space-y-10">
             <HorizontalSlider itemStepPx={280}>
               {[1, 2, 3, 4, 5, 6].map((idx) => (
@@ -1969,22 +1761,12 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 44. Image Viewer / Lightbox */}
-        <SpecimenSection
-          id="comp-lightbox"
-          title="Image Viewer / Lightbox"
-          description="Click any plate to open the full-screen zoomable gallery overlay with keyboard navigation."
-          unboxed
-        >
+        <SpecimenSection id="comp-lightbox" unboxed>
           <ImageViewer />
         </SpecimenSection>
 
         {/* 45. Video & Audio Player */}
-        <SpecimenSection
-          id="comp-media-player"
-          title="Video & Audio Media Player"
-          description="Custom monochrome playback controls, timeline scrubber, mute toggle, and speed switcher."
-          unboxed
-        >
+        <SpecimenSection id="comp-media-player" unboxed>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
             <MediaPlayer mode="video" title="Architectural Motion Study" />
             <MediaPlayer mode="audio" title="Design System Walkthrough (Audio)" />
@@ -1992,12 +1774,7 @@ export function ComponentShowcase({
         </SpecimenSection>
 
         {/* 46. Onboarding Tour & Form Fieldset */}
-        <SpecimenSection
-          id="comp-tour-form"
-          title="Onboarding Tour Spotlight & Form Fieldset"
-          description="Guided spotlight walkthrough overlay and structured fieldset wrapper with character counter."
-          unboxed
-        >
+        <SpecimenSection id="comp-tour-form" unboxed>
           <div className="space-y-6">
             <Card>
               <div className="flex flex-wrap items-center justify-between gap-4">
@@ -2040,6 +1817,7 @@ export function ComponentShowcase({
             </FormFieldset>
           </div>
         </SpecimenSection>
+        </div>
       </div>
 
       {/* Categorized Sticky Table of Contents (Desktop) */}
