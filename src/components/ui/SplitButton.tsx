@@ -84,7 +84,7 @@ export function SplitButton({
           className={[
             'h-10 w-9 inline-flex items-center justify-center transition-colors duration-150 cursor-pointer border-l',
             variant === 'primary'
-              ? 'bg-accent text-accent-fg hover:bg-accent-hover border-white/20 dark:border-black/20'
+              ? 'bg-accent text-accent-fg hover:bg-accent-hover border-accent-fg/20'
               : 'bg-surface text-ink-strong border border-line rounded-r-lg hover:bg-hover',
           ].join(' ')}
         >

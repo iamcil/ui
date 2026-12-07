@@ -506,12 +506,6 @@ export function RangeSlider({
       </div>
 
       <div className="relative h-5 flex items-center">
-        <div className="w-full h-1.5 rounded-full bg-subtle border border-line-subtle overflow-hidden">
-          <div
-            className="h-full bg-accent"
-            style={{ width: `${percent}%` }}
-          />
-        </div>
         <input
           type="range"
           min={min}
@@ -519,13 +513,19 @@ export function RangeSlider({
           step={step}
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}
-          className="absolute inset-0 w-full opacity-0 cursor-pointer"
+          className="peer absolute inset-0 z-10 w-full opacity-0 cursor-pointer"
           aria-label={label ?? 'Range slider'}
         />
+        <div className="w-full h-1.5 rounded-full bg-subtle border border-line-subtle overflow-hidden">
+          <div
+            className="h-full bg-accent"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
         <span
           aria-hidden="true"
           style={{ left: `calc(${percent}% - 8px)` }}
-          className="pointer-events-none absolute h-4 w-4 rounded-full bg-surface border-2 border-line-focus"
+          className="pointer-events-none absolute h-4 w-4 rounded-full bg-surface border-2 border-line-focus peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-line-focus"
         />
       </div>
 

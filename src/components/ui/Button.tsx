@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { Loader2 } from 'lucide-react';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger';
 export type ButtonSize = 'default' | 'sm';
@@ -6,6 +7,7 @@ export type ButtonSize = 'default' | 'sm';
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  loading?: boolean;
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
 }
@@ -29,6 +31,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 export function Button({
   variant = 'primary',
   size = 'default',
+  loading = false,
   leftIcon,
   rightIcon,
   className = '',
@@ -37,10 +40,13 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
+  const isDisabled = disabled || loading;
+
   return (
     <button
       type={type}
-      disabled={disabled}
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       className={[
         'inline-flex items-center justify-center font-medium whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer',
         'disabled:opacity-45 disabled:pointer-events-none',
@@ -52,7 +58,11 @@ export function Button({
         .join(' ')}
       {...props}
     >
-      {leftIcon ? <span className="inline-flex shrink-0">{leftIcon}</span> : null}
+      {loading ? (
+        <Loader2 size={14} strokeWidth={1.75} className="animate-spin shrink-0" />
+      ) : leftIcon ? (
+        <span className="inline-flex shrink-0">{leftIcon}</span>
+      ) : null}
       <span>{children}</span>
       {rightIcon ? <span className="inline-flex shrink-0">{rightIcon}</span> : null}
     </button>

@@ -36,12 +36,13 @@ export function Checkbox({
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="sr-only"
+        className="peer sr-only"
       />
       <span
         aria-hidden="true"
         className={[
           'mt-0.5 h-4 w-4 rounded-xs border inline-flex items-center justify-center shrink-0 transition-colors duration-150',
+          'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-line-focus',
           isActive
             ? 'bg-accent border-transparent text-accent-fg'
             : 'bg-surface border-line-strong text-transparent hover:border-line-focus',
@@ -111,12 +112,13 @@ export function RadioGroup<T extends string = string>({
               value={opt.value}
               checked={selected}
               onChange={() => onChange(opt.value)}
-              className="sr-only"
+              className="peer sr-only"
             />
             <span
               aria-hidden="true"
               className={[
                 'mt-0.5 h-4 w-4 rounded-full border inline-flex items-center justify-center shrink-0 transition-colors duration-150',
+                'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-line-focus',
                 selected
                   ? 'border-line-focus bg-surface'
                   : 'border-line-strong bg-surface',

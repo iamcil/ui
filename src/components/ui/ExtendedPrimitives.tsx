@@ -420,18 +420,7 @@ export function MultiSelect<T extends string = string>({
       ) : null}
 
       <div
-        role="button"
-        tabIndex={0}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={listboxId}
         onClick={() => setOpen((o) => !o)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setOpen((o) => !o);
-          }
-        }}
         className="min-h-10 px-3 py-1.5 rounded-lg border border-line bg-surface hover:border-line-strong flex items-center justify-between gap-2 cursor-pointer transition-colors"
       >
         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
@@ -455,21 +444,34 @@ export function MultiSelect<T extends string = string>({
                     }}
                     className="text-ink-subtle hover:text-ink-strong cursor-pointer"
                   >
-                    <X size={11} strokeWidth={2} />
+                    <X size={11} strokeWidth={1.75} />
                   </button>
                 </span>
               );
             })
           )}
         </div>
-        <ChevronDown
-          size={15}
-          strokeWidth={1.75}
-          className={[
-            'text-ink-subtle shrink-0 transition-transform duration-150',
-            open ? 'rotate-180' : '',
-          ].join(' ')}
-        />
+        <button
+          type="button"
+          aria-label={label ? `Toggle ${label} options` : 'Toggle options'}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={listboxId}
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpen((o) => !o);
+          }}
+          className="h-6 w-6 rounded-sm inline-flex items-center justify-center text-ink-subtle hover:bg-hover hover:text-ink-strong shrink-0 cursor-pointer"
+        >
+          <ChevronDown
+            size={15}
+            strokeWidth={1.75}
+            className={[
+              'transition-transform duration-150',
+              open ? 'rotate-180' : '',
+            ].join(' ')}
+          />
+        </button>
       </div>
 
       {open ? (
@@ -758,10 +760,23 @@ export function SplitPane({
         </div>
         <div
           role="separator"
+          tabIndex={0}
           aria-orientation="vertical"
+          aria-label="Resize split panes"
+          aria-valuemin={25}
+          aria-valuemax={75}
           aria-valuenow={ratio}
           onMouseDown={() => {
             draggingRef.current = true;
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              setRatio((r) => Math.max(25, r - 5));
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              setRatio((r) => Math.min(75, r + 5));
+            }
           }}
           className="w-2 shrink-0 border-x border-line bg-subtle hover:bg-hover-strong cursor-col-resize flex items-center justify-center transition-colors"
         >

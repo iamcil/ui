@@ -18,6 +18,13 @@ export {
   type TableRowRecord,
 } from './DataDisplay';
 export {
+  MarkdownEditor,
+  MentionsInput,
+  RichTextEditor,
+  type RichBlock,
+  type RichBlockType,
+} from './Editors';
+export {
   CodeBlock,
   ContextMenuArea,
   EmptyState,
@@ -60,6 +67,14 @@ export {
   type IconButtonVariant,
 } from './IconButton';
 export {
+  FormFieldset,
+  ImageViewer,
+  MediaPlayer,
+  OnboardingTour,
+  type GalleryPlate,
+  type TourStep,
+} from './InteractiveMedia';
+export {
   Accordion,
   Card,
   Divider,
@@ -69,6 +84,20 @@ export {
   type DrawerSide,
 } from './LayoutContainers';
 export { Modal, type ModalProps } from './Modal';
+export {
+  Calendar,
+  CopyField,
+  DescriptionList,
+  DropdownMenu,
+  HoverCard,
+  Meter,
+  SidebarRailSpecimen,
+  Sparkline,
+  TreeView,
+  type DropdownMenuItem,
+  type SidebarRailItem,
+  type TreeNode,
+} from './MorePrimitives';
 export {
   Breadcrumbs,
   CommandMenu,
@@ -106,6 +135,13 @@ export {
   type ToggleSwitchProps,
 } from './SelectionControls';
 export {
+  CurrencyInput,
+  PhoneInput,
+  SignaturePad,
+  SortableList,
+  type SortableItem,
+} from './SpecializedInputs';
+export {
   FloatingActionButton,
   SplitButton,
   type FloatingActionButtonProps,
@@ -118,3 +154,11 @@ export {
   type StatusBadgeTone,
   type StatusBadgeVariant,
 } from './StatusBadge';
+export {
+  AspectRatio,
+  Collapsible,
+  MasonryGrid,
+  MasonryItem,
+  ScrollArea,
+  StickyHeaderFrame,
+} from './StructuralUtilities';

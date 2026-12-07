@@ -32,16 +32,24 @@ export function ToastViewport({
           key={toast.id}
           role="status"
           className={[
-            'rounded-xl border p-3.5 bg-surface-glass backdrop-blur-md flex items-start justify-between gap-3',
+            'rounded-xl border p-3.5 backdrop-blur-md flex items-start justify-between gap-3',
             toast.tone === 'danger'
-              ? 'border-danger-line text-danger-ink'
-              : 'border-line text-ink-strong',
+              ? 'bg-danger-bg border-danger-line text-danger-ink'
+              : 'bg-surface-glass border-line text-ink-strong',
           ].join(' ')}
         >
           <div className="min-w-0 space-y-0.5">
             <p className="text-xs font-semibold">{toast.title}</p>
             {toast.description ? (
-              <p className="text-xs text-ink-subtle">{toast.description}</p>
+              <p
+                className={
+                  toast.tone === 'danger'
+                    ? 'text-xs text-danger-muted'
+                    : 'text-xs text-ink-subtle'
+                }
+              >
+                {toast.description}
+              </p>
             ) : null}
           </div>
 
