@@ -149,6 +149,26 @@ export {
   type SplitButtonProps,
 } from './SplitButton';
 export {
+  AnnouncementAndCookieSpecimen,
+  AuthScreenSpecimen,
+  ErrorStatusPagesSpecimen,
+  FeatureBentoSpecimen,
+  HeroSectionSpecimen,
+  PricingTableSpecimen,
+  SettingsPanelSpecimen,
+  SiteFooterSpecimen,
+  SiteHeaderSpecimen,
+  TestimonialsSpecimen,
+} from './SitePatterns';
+export {
+  CheckoutSummarySpecimen,
+  CommentThreadSpecimen,
+  ComparisonMatrixSpecimen,
+  DesignTokensSpecimen,
+  FaqSectionSpecimen,
+  NotificationCenterSpecimen,
+} from './SitePatternsExtra';
+export {
   StatusBadge,
   type StatusBadgeProps,
   type StatusBadgeTone,

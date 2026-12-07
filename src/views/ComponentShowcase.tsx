@@ -16,14 +16,18 @@ import {
   LayoutGrid,
   List,
   Plus,
+  Search,
   Settings,
   Table2,
   Trash2,
+  X,
 } from 'lucide-react';
 import {
   Accordion,
   AlertBanner,
+  AnnouncementAndCookieSpecimen,
   AspectRatio,
+  AuthScreenSpecimen,
   Avatar,
   AvatarGroup,
   BarChart,
@@ -32,25 +36,33 @@ import {
   Calendar,
   Card,
   Checkbox,
+  CheckoutSummarySpecimen,
   Chip,
   CodeBlock,
   Collapsible,
   ColorPicker,
   Combobox,
+  CommentThreadSpecimen,
+  ComparisonMatrixSpecimen,
   ContextMenuArea,
   CopyField,
   CurrencyInput,
   DataTable,
   DatePicker,
   DescriptionList,
+  DesignTokensSpecimen,
   Divider,
   Drawer,
   DropdownMenu,
   EmptyState,
+  ErrorStatusPagesSpecimen,
+  FaqSectionSpecimen,
+  FeatureBentoSpecimen,
   FileUpload,
   FloatingActionButton,
   FormFieldset,
   Grid,
+  HeroSectionSpecimen,
   HorizontalSlider,
   HoverCard,
   IconButton,
@@ -66,6 +78,7 @@ import {
   Meter,
   Modal,
   MultiSelect,
+  NotificationCenterSpecimen,
   NumberInput,
   OnboardingTour,
   Pagination,
@@ -73,6 +86,7 @@ import {
   PhoneInput,
   PinInput,
   Popover,
+  PricingTableSpecimen,
   ProgressBar,
   ProgressRing,
   RadioGroup,
@@ -83,8 +97,11 @@ import {
   SearchInput,
   SegmentedControl,
   SelectDropdown,
+  SettingsPanelSpecimen,
   SidebarRailSpecimen,
   SignaturePad,
+  SiteFooterSpecimen,
+  SiteHeaderSpecimen,
   Skeleton,
   SortableList,
   Sparkline,
@@ -96,6 +113,7 @@ import {
   Stepper,
   StickyHeaderFrame,
   Tabs,
+  TestimonialsSpecimen,
   TextArea,
   TextInput,
   TimePicker,
@@ -256,6 +274,7 @@ export function ComponentShowcase({
     SHOWCASE_ANCHORS[0].id,
   );
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
+  const [tocQuery, setTocQuery] = useState('');
 
   // Interactive Specimen State
   const [loadingBtn, setLoadingBtn] = useState(false);
@@ -346,6 +365,26 @@ export function ComponentShowcase({
     });
   };
 
+  const normalizedTocQuery = tocQuery.trim().toLowerCase();
+  const filteredTocGroups = TOC_GROUPS.map((group) => {
+    if (!normalizedTocQuery) return group;
+    const categoryMatches = group.category
+      .toLowerCase()
+      .includes(normalizedTocQuery);
+    return {
+      ...group,
+      items: categoryMatches
+        ? group.items
+        : group.items.filter((item) =>
+            item.label.toLowerCase().includes(normalizedTocQuery),
+          ),
+    };
+  }).filter((group) => group.items.length > 0);
+  const filteredAnchorCount = filteredTocGroups.reduce(
+    (sum, g) => sum + g.items.length,
+    0,
+  );
+
   return (
     <div
       ref={containerRef}
@@ -380,33 +419,65 @@ export function ComponentShowcase({
               aria-label="Mobile table of contents"
               className="rounded-xl border border-line bg-surface p-4 space-y-4 max-h-96 overflow-y-auto custom-scrollbar"
             >
-              {TOC_GROUPS.map((group) => (
-                <div key={group.category} className="space-y-1">
-                  <p className="font-mono text-2xs uppercase tracking-wider text-ink-faint px-2">
-                    {group.category}
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
-                    {group.items.map((item) => {
-                      const active = item.id === activeAnchor;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => scrollToSection(item.id)}
-                          className={[
-                            'px-2.5 py-1.5 rounded-md text-left text-xs truncate cursor-pointer',
-                            active
-                              ? 'bg-hover-strong text-ink-strong font-medium'
-                              : 'text-ink-subtle hover:bg-hover hover:text-ink-strong',
-                          ].join(' ')}
-                        >
-                          {item.label}
-                        </button>
-                      );
-                    })}
+              <div className="relative">
+                <Search
+                  size={12}
+                  strokeWidth={1.75}
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none"
+                />
+                <input
+                  type="text"
+                  value={tocQuery}
+                  onChange={(e) => setTocQuery(e.target.value)}
+                  placeholder="Filter index..."
+                  aria-label="Filter table of contents"
+                  className="w-full h-8 pl-7 pr-7 rounded-md border border-line bg-subtle text-xs text-ink placeholder:text-ink-faint focus:outline-none focus:border-line-focus"
+                />
+                {tocQuery ? (
+                  <button
+                    type="button"
+                    aria-label="Clear filter"
+                    onClick={() => setTocQuery('')}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-faint hover:text-ink-strong cursor-pointer"
+                  >
+                    <X size={12} strokeWidth={1.75} />
+                  </button>
+                ) : null}
+              </div>
+
+              {filteredTocGroups.length === 0 ? (
+                <p className="text-xs text-ink-subtle px-2 py-2">
+                  No matching sections.
+                </p>
+              ) : (
+                filteredTocGroups.map((group) => (
+                  <div key={group.category} className="space-y-1">
+                    <p className="font-mono text-2xs uppercase tracking-wider text-ink-faint px-2">
+                      {group.category}
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                      {group.items.map((item) => {
+                        const active = item.id === activeAnchor;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => scrollToSection(item.id)}
+                            className={[
+                              'px-2.5 py-1.5 rounded-md text-left text-xs truncate cursor-pointer',
+                              active
+                                ? 'bg-hover-strong text-ink-strong font-medium'
+                                : 'text-ink-subtle hover:bg-hover hover:text-ink-strong',
+                            ].join(' ')}
+                          >
+                            {item.label}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
             </nav>
           ) : null}
         </div>
@@ -1817,6 +1888,86 @@ export function ComponentShowcase({
             </FormFieldset>
           </div>
         </SpecimenSection>
+
+        {/* 47. Announcement & Cookie Bars */}
+        <SpecimenSection id="comp-site-announcements" unboxed>
+          <AnnouncementAndCookieSpecimen />
+        </SpecimenSection>
+
+        {/* 48. Site Header & Mega Menu */}
+        <SpecimenSection id="comp-site-header" unboxed>
+          <SiteHeaderSpecimen />
+        </SpecimenSection>
+
+        {/* 49. Hero Section */}
+        <SpecimenSection id="comp-site-hero" unboxed>
+          <HeroSectionSpecimen />
+        </SpecimenSection>
+
+        {/* 50. Feature Bento & Logo Cloud */}
+        <SpecimenSection id="comp-site-bento" unboxed>
+          <FeatureBentoSpecimen />
+        </SpecimenSection>
+
+        {/* 51. Pricing Table */}
+        <SpecimenSection id="comp-site-pricing" unboxed>
+          <PricingTableSpecimen />
+        </SpecimenSection>
+
+        {/* 52. Plan Comparison Matrix */}
+        <SpecimenSection id="comp-site-comparison" unboxed>
+          <ComparisonMatrixSpecimen />
+        </SpecimenSection>
+
+        {/* 53. Testimonials Grid */}
+        <SpecimenSection id="comp-site-testimonials" unboxed>
+          <TestimonialsSpecimen />
+        </SpecimenSection>
+
+        {/* 54. FAQ Section */}
+        <SpecimenSection id="comp-site-faq" unboxed>
+          <FaqSectionSpecimen />
+        </SpecimenSection>
+
+        {/* 55. Site Footer & Newsletter */}
+        <SpecimenSection id="comp-site-footer" unboxed>
+          <SiteFooterSpecimen />
+        </SpecimenSection>
+
+        {/* 56. Sign In & Sign Up Auth */}
+        <SpecimenSection id="comp-site-auth" unboxed>
+          <AuthScreenSpecimen />
+        </SpecimenSection>
+
+        {/* 57. Settings & Profile Panel */}
+        <SpecimenSection id="comp-site-settings" unboxed>
+          <SettingsPanelSpecimen />
+        </SpecimenSection>
+
+        {/* 58. Comment & Chat Thread */}
+        <SpecimenSection id="comp-site-comments" unboxed>
+          <CommentThreadSpecimen />
+        </SpecimenSection>
+
+        {/* 59. Notification Center / Inbox */}
+        <SpecimenSection id="comp-site-notifications" unboxed>
+          <NotificationCenterSpecimen />
+        </SpecimenSection>
+
+        {/* 60. Checkout & Invoice Summary */}
+        <SpecimenSection id="comp-site-checkout" unboxed>
+          <CheckoutSummarySpecimen />
+        </SpecimenSection>
+
+        {/* 61. Color & Typography Tokens */}
+        <SpecimenSection id="comp-site-tokens" unboxed>
+          <DesignTokensSpecimen />
+        </SpecimenSection>
+
+        {/* 62. Error & Status Pages (404 / 503) */}
+        <SpecimenSection id="comp-site-errors" unboxed>
+          <ErrorStatusPagesSpecimen />
+        </SpecimenSection>
         </div>
       </div>
 
@@ -1825,43 +1976,73 @@ export function ComponentShowcase({
         aria-label="Table of contents"
         className="hidden lg:block w-60 shrink-0 sticky top-10 max-h-[calc(100vh-7rem)] overflow-y-auto custom-scrollbar pr-2"
       >
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-3">
           <span className="font-mono text-2xs uppercase tracking-wider text-ink-faint">
             On this page
           </span>
           <span className="font-mono text-2xs tabular-nums text-ink-faint">
-            {SHOWCASE_ANCHORS.length}
+            {filteredAnchorCount}
           </span>
         </div>
 
+        <div className="relative mb-5">
+          <Search
+            size={12}
+            strokeWidth={1.75}
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none"
+          />
+          <input
+            type="text"
+            value={tocQuery}
+            onChange={(e) => setTocQuery(e.target.value)}
+            placeholder="Filter index..."
+            aria-label="Filter table of contents"
+            className="w-full h-8 pl-7 pr-7 rounded-md border border-line bg-surface text-xs text-ink placeholder:text-ink-faint focus:outline-none focus:border-line-focus"
+          />
+          {tocQuery ? (
+            <button
+              type="button"
+              aria-label="Clear filter"
+              onClick={() => setTocQuery('')}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-faint hover:text-ink-strong cursor-pointer"
+            >
+              <X size={12} strokeWidth={1.75} />
+            </button>
+          ) : null}
+        </div>
+
         <nav className="space-y-5">
-          {TOC_GROUPS.map((group) => (
-            <div key={group.category} className="space-y-1.5">
-              <p className="font-mono text-2xs uppercase tracking-wider text-ink-faint">
-                {group.category}
-              </p>
-              <div className="border-l border-line space-y-0.5">
-                {group.items.map((item) => {
-                  const active = item.id === activeAnchor;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => scrollToSection(item.id)}
-                      className={[
-                        'block w-full text-left pl-3 py-1 text-xs truncate transition-colors cursor-pointer -ml-px border-l-2',
-                        active
-                          ? 'border-line-focus text-ink-strong font-medium'
-                          : 'border-transparent text-ink-subtle hover:text-ink-strong',
-                      ].join(' ')}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
+          {filteredTocGroups.length === 0 ? (
+            <p className="text-xs text-ink-subtle">No matching sections.</p>
+          ) : (
+            filteredTocGroups.map((group) => (
+              <div key={group.category} className="space-y-1.5">
+                <p className="font-mono text-2xs uppercase tracking-wider text-ink-faint">
+                  {group.category}
+                </p>
+                <div className="border-l border-line space-y-0.5">
+                  {group.items.map((item) => {
+                    const active = item.id === activeAnchor;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => scrollToSection(item.id)}
+                        className={[
+                          'block w-full text-left pl-3 py-1 text-xs truncate transition-colors cursor-pointer -ml-px border-l-2',
+                          active
+                            ? 'border-line-focus text-ink-strong font-medium'
+                            : 'border-transparent text-ink-subtle hover:text-ink-strong',
+                        ].join(' ')}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </nav>
       </aside>
 

@@ -99,6 +99,27 @@ export const TOC_GROUPS: TocGroup[] = [
       { id: 'comp-tour-form', label: 'Onboarding Tour & Fieldset' },
     ],
   },
+  {
+    category: 'Site Sections & Page Patterns',
+    items: [
+      { id: 'comp-site-announcements', label: 'Announcement & Cookie Bars' },
+      { id: 'comp-site-header', label: 'Site Header & Mega Menu' },
+      { id: 'comp-site-hero', label: 'Hero Section' },
+      { id: 'comp-site-bento', label: 'Feature Bento & Logo Cloud' },
+      { id: 'comp-site-pricing', label: 'Pricing Table' },
+      { id: 'comp-site-comparison', label: 'Plan Comparison Matrix' },
+      { id: 'comp-site-testimonials', label: 'Testimonials Grid' },
+      { id: 'comp-site-faq', label: 'FAQ Section' },
+      { id: 'comp-site-footer', label: 'Site Footer & Newsletter' },
+      { id: 'comp-site-auth', label: 'Sign In & Sign Up Auth' },
+      { id: 'comp-site-settings', label: 'Settings & Profile Panel' },
+      { id: 'comp-site-comments', label: 'Comment & Chat Thread' },
+      { id: 'comp-site-notifications', label: 'Notification Center / Inbox' },
+      { id: 'comp-site-checkout', label: 'Checkout & Invoice Summary' },
+      { id: 'comp-site-tokens', label: 'Color & Typography Tokens' },
+      { id: 'comp-site-errors', label: 'Error & Status Pages (404 / 503)' },
+    ],
+  },
 ];
 
 export const SHOWCASE_ANCHORS: TocEntry[] = TOC_GROUPS.flatMap(

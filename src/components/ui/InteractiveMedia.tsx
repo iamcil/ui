@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -260,17 +260,21 @@ function formatTime(seconds: number): string {
 export function MediaPlayer({
   mode = 'video',
   title = 'Monochrome Motion Study',
+  src,
 }: {
   mode?: 'video' | 'audio';
   title?: string;
+  src?: string;
 }) {
-  const duration = 90;
+  const mediaRef = useRef<HTMLVideoElement & HTMLAudioElement>(null);
+  const [duration, setDuration] = useState(src ? 0 : 90);
   const [playing, setPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(24);
+  const [currentTime, setCurrentTime] = useState(src ? 0 : 24);
   const [muted, setMuted] = useState(false);
   const [speed, setSpeed] = useState<0.5 | 1 | 1.5 | 2>(1);
 
   useEffect(() => {
+    if (src) return;
     if (!playing) return;
     const interval = window.setInterval(() => {
       setCurrentTime((t) => {
@@ -283,31 +287,89 @@ export function MediaPlayer({
       });
     }, 1000);
     return () => window.clearInterval(interval);
-  }, [playing, speed]);
+  }, [src, playing, speed, duration]);
 
-  const progressPct = (currentTime / duration) * 100;
+  useEffect(() => {
+    const el = mediaRef.current;
+    if (!src || !el) return;
+    el.muted = muted;
+  }, [src, muted]);
+
+  useEffect(() => {
+    const el = mediaRef.current;
+    if (!src || !el) return;
+    el.playbackRate = speed;
+  }, [src, speed]);
+
+  const togglePlay = () => {
+    const el = mediaRef.current;
+    if (src && el) {
+      if (el.paused) {
+        void el.play();
+        setPlaying(true);
+      } else {
+        el.pause();
+        setPlaying(false);
+      }
+      return;
+    }
+    setPlaying((p) => !p);
+  };
+
+  const handleSeek = (nextTime: number) => {
+    setCurrentTime(nextTime);
+    if (src && mediaRef.current) {
+      mediaRef.current.currentTime = nextTime;
+    }
+  };
+
+  const safeDuration = Math.max(duration, 1);
+  const progressPct = Math.min(100, (currentTime / safeDuration) * 100);
   const speeds: Array<0.5 | 1 | 1.5 | 2> = [0.5, 1, 1.5, 2];
 
   return (
     <div className="rounded-xl border border-line bg-surface overflow-hidden">
+      {src && mode === 'audio' ? (
+        <audio
+          ref={mediaRef}
+          src={src}
+          onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+          onEnded={() => setPlaying(false)}
+          className="hidden"
+        />
+      ) : null}
+
       {mode === 'video' ? (
         <div className="relative aspect-[16/9] bg-subtle-soft border-b border-line flex items-center justify-center overflow-hidden">
-          <div className="flex items-end gap-2 h-16">
-            {[0.4, 0.75, 0.55, 0.95, 0.65, 0.85, 0.5].map((bar, idx) => (
-              <span
-                key={idx}
-                style={{
-                  height: `${Math.round(
-                    ((playing ? ((currentTime + idx * 7) % 10) / 10 : bar) *
-                      0.7 +
-                      0.25) *
-                      100,
-                  )}%`,
-                }}
-                className="w-2.5 rounded-sm bg-ink-strong transition-all duration-300"
-              />
-            ))}
-          </div>
+          {src ? (
+            <video
+              ref={mediaRef}
+              src={src}
+              playsInline
+              onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+              onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+              onEnded={() => setPlaying(false)}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="flex items-end gap-2 h-16">
+              {[0.4, 0.75, 0.55, 0.95, 0.65, 0.85, 0.5].map((bar, idx) => (
+                <span
+                  key={idx}
+                  style={{
+                    height: `${Math.round(
+                      ((playing ? ((currentTime + idx * 7) % 10) / 10 : bar) *
+                        0.7 +
+                        0.25) *
+                        100,
+                    )}%`,
+                  }}
+                  className="w-2.5 rounded-sm bg-ink-strong transition-all duration-300"
+                />
+              ))}
+            </div>
+          )}
           <span className="absolute top-3 left-3 font-mono text-2xs px-2 py-0.5 rounded-sm bg-banner-pill border border-line text-ink-strong">
             {title}
           </span>
@@ -327,10 +389,10 @@ export function MediaPlayer({
           <input
             type="range"
             min={0}
-            max={duration}
-            value={currentTime}
+            max={safeDuration}
+            value={Math.min(currentTime, safeDuration)}
             aria-label="Seek timeline"
-            onChange={(e) => setCurrentTime(Number(e.target.value))}
+            onChange={(e) => handleSeek(Number(e.target.value))}
             className="peer absolute inset-0 z-10 w-full opacity-0 cursor-pointer"
           />
           <div className="w-full h-1.5 rounded-full bg-subtle border border-line-subtle overflow-hidden peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-line-focus">
@@ -348,7 +410,7 @@ export function MediaPlayer({
               variant="solid"
               size="sm"
               label={playing ? 'Pause' : 'Play'}
-              onClick={() => setPlaying((p) => !p)}
+              onClick={togglePlay}
             >
               {playing ? (
                 <Pause size={13} strokeWidth={1.75} />

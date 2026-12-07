@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { IconButton } from './IconButton';
 
@@ -21,8 +21,18 @@ export function Modal({
   children,
   footer,
 }: ModalProps) {
+  const titleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!open) return;
+
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
+    panelRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -32,7 +42,10 @@ export function Modal({
     };
 
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previouslyFocused?.focus();
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -43,7 +56,7 @@ export function Modal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="modal-title"
+      aria-labelledby={titleId}
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
     >
       <div
@@ -52,15 +65,17 @@ export function Modal({
         className="fixed inset-0 bg-backdrop backdrop-blur-xs transition-opacity duration-150"
       />
       <div
+        ref={panelRef}
+        tabIndex={-1}
         className={[
-          'relative z-10 w-full rounded-xl border border-line bg-surface p-6',
+          'relative z-10 w-full rounded-xl border border-line bg-surface p-6 focus:outline-none',
           widthClass,
         ].join(' ')}
       >
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-line-subtle">
           <div className="min-w-0">
             <h2
-              id="modal-title"
+              id={titleId}
               className="font-display text-lg font-semibold tracking-tight text-ink-strong"
             >
               {title}

@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+} from 'react';
 import {
   Check,
   ChevronDown,
@@ -35,6 +41,30 @@ export function DropdownMenu({
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerWrapRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const focusTrigger = () => {
+    const focusable = triggerWrapRef.current?.querySelector<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    );
+    focusable?.focus();
+  };
+
+  const getEnabledIndices = () =>
+    items
+      .map((item, idx) => (item.disabled ? -1 : idx))
+      .filter((idx) => idx !== -1);
+
+  const openMenu = (startFromEnd = false) => {
+    setOpen(true);
+    requestAnimationFrame(() => {
+      const enabled = getEnabledIndices();
+      if (enabled.length === 0) return;
+      const target = startFromEnd ? enabled[enabled.length - 1] : enabled[0];
+      itemRefs.current[target]?.focus();
+    });
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -47,6 +77,7 @@ export function DropdownMenu({
       if (e.key === 'Escape') {
         e.stopPropagation();
         setOpen(false);
+        focusTrigger();
       }
     };
     document.addEventListener('mousedown', onDown);
@@ -57,37 +88,82 @@ export function DropdownMenu({
     };
   }, [open]);
 
+  const handleMenuKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const enabled = getEnabledIndices();
+    if (enabled.length === 0) return;
+
+    const currentEl = document.activeElement;
+    const currentIdx = itemRefs.current.findIndex((el) => el === currentEl);
+    const pos = enabled.indexOf(currentIdx);
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = enabled[(pos + 1) % enabled.length];
+      itemRefs.current[next]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prev =
+        pos <= 0 ? enabled[enabled.length - 1] : enabled[pos - 1];
+      itemRefs.current[prev]?.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      itemRefs.current[enabled[0]]?.focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      itemRefs.current[enabled[enabled.length - 1]]?.focus();
+    }
+  };
+
   return (
     <div ref={rootRef} className="relative inline-block">
-      <div onClick={() => setOpen((v) => !v)}>{trigger}</div>
+      <div
+        ref={triggerWrapRef}
+        onClick={() => (open ? setOpen(false) : openMenu(false))}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            openMenu(false);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            openMenu(true);
+          }
+        }}
+      >
+        {trigger}
+      </div>
 
       {open ? (
         <div
           role="menu"
+          onKeyDown={handleMenuKeyDown}
           className={[
             'absolute top-full mt-1.5 z-40 min-w-52 p-1 rounded-lg border border-line bg-surface-glass backdrop-blur-md',
             align === 'right' ? 'right-0' : 'left-0',
           ].join(' ')}
         >
-          {items.map((item) => (
+          {items.map((item, idx) => (
             <div key={item.id}>
               {item.dividerBefore ? (
                 <div className="my-1 border-t border-line-subtle" />
               ) : null}
               <button
+                ref={(el) => {
+                  itemRefs.current[idx] = el;
+                }}
                 type="button"
                 role="menuitem"
                 disabled={item.disabled}
                 onClick={() => {
                   item.onSelect();
                   setOpen(false);
+                  focusTrigger();
                 }}
                 className={[
                   'w-full px-2.5 py-2 rounded-md text-left text-xs flex items-center justify-between gap-4 transition-colors cursor-pointer',
-                  'disabled:opacity-40 disabled:pointer-events-none',
+                  'disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none',
                   item.danger
-                    ? 'text-danger-muted hover:bg-danger-soft'
-                    : 'text-ink-muted hover:bg-hover hover:text-ink-strong',
+                    ? 'text-danger-muted hover:bg-danger-soft focus-visible:bg-danger-soft'
+                    : 'text-ink-muted hover:bg-hover hover:text-ink-strong focus-visible:bg-hover focus-visible:text-ink-strong',
                 ].join(' ')}
               >
                 <span className="inline-flex items-center gap-2 min-w-0">
